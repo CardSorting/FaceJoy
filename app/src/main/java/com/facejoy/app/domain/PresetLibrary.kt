@@ -25,7 +25,8 @@ object PresetLibrary {
             additionalElements = "faint spectral dragon silhouette coiling in background haze",
             expressionDesc = "regal predatory calm, slit-pupil golden eyes, faint smoke curling from nostrils",
             accentColorHex = "#FFB300",
-            artStyleId = "anime_clean"
+            artStyleId = "anime_clean",
+            iconDrawableResName = "vibe_dragon"
         ),
         ThemeRecipeSpec(
             id = "pfp_phoenix_reborn",
@@ -42,7 +43,8 @@ object PresetLibrary {
             additionalElements = "floating ash feathers dissolving into light near the temples",
             expressionDesc = "serene reborn confidence, luminous amber eyes, gentle radiant smile",
             accentColorHex = "#FF2A85",
-            artStyleId = "fantasy_epic"
+            artStyleId = "fantasy_epic",
+            iconDrawableResName = "vibe_phoenix"
         ),
         ThemeRecipeSpec(
             id = "pfp_cyber_netrunner",
@@ -59,7 +61,8 @@ object PresetLibrary {
             additionalElements = "glowing neon halo UI ring hovering behind head",
             expressionDesc = "intense focused netrunner stare, neon cyan cybernetic iris glow",
             accentColorHex = "#00F2FE",
-            artStyleId = "cyberpunk"
+            artStyleId = "cyberpunk",
+            iconDrawableResName = "vibe_cyberpunk"
         ),
         ThemeRecipeSpec(
             id = "pfp_chrome_cyborg",
@@ -76,7 +79,8 @@ object PresetLibrary {
             additionalElements = "floating holographic wing silhouettes behind shoulders",
             expressionDesc = "unyielding heroic cyborg calm, luminous steel-blue gaze",
             accentColorHex = "#00F2FE",
-            artStyleId = "cyberpunk"
+            artStyleId = "cyberpunk",
+            iconDrawableResName = "vibe_cyberpunk"
         ),
         ThemeRecipeSpec(
             id = "pfp_solar_archon",
@@ -93,7 +97,8 @@ object PresetLibrary {
             additionalElements = "sacred celestial sun disc floating behind shoulders",
             expressionDesc = "transcendent divine serenity, radiant golden eyes, gentle knowing smile",
             accentColorHex = "#FFB300",
-            artStyleId = "fantasy_epic"
+            artStyleId = "fantasy_epic",
+            iconDrawableResName = "vibe_celestial"
         ),
         ThemeRecipeSpec(
             id = "pfp_star_weaver",
@@ -110,7 +115,8 @@ object PresetLibrary {
             additionalElements = "glowing cosmic constellation lines connecting in background",
             expressionDesc = "mysterious celestial gaze, deep galaxy irises reflecting starlight",
             accentColorHex = "#7F00FF",
-            artStyleId = "watercolor"
+            artStyleId = "watercolor",
+            iconDrawableResName = "vibe_celestial"
         ),
         ThemeRecipeSpec(
             id = "pfp_celestial_samurai",
@@ -127,7 +133,8 @@ object PresetLibrary {
             additionalElements = "ethereal katana blade glare reflection across cheek",
             expressionDesc = "determined warrior calm, sharp glowing blue eyes, stoic posture",
             accentColorHex = "#FF2A85",
-            artStyleId = "anime_clean"
+            artStyleId = "anime_clean",
+            iconDrawableResName = "vibe_anime"
         ),
         ThemeRecipeSpec(
             id = "pfp_vampire_monarch",
@@ -144,7 +151,8 @@ object PresetLibrary {
             additionalElements = "ornate gothic window arch frame glowing in background",
             expressionDesc = "enigmatic seductive predatory gaze, glowing crimson eyes, subtle smirk",
             accentColorHex = "#FF2A85",
-            artStyleId = "vintage_noir"
+            artStyleId = "vintage_noir",
+            iconDrawableResName = "vibe_gothic"
         ),
         ThemeRecipeSpec(
             id = "pfp_steampunk_alchemist",
@@ -161,7 +169,8 @@ object PresetLibrary {
             additionalElements = "interlocking clockwork gears turning in background blur",
             expressionDesc = "curious eccentric intelligence, sharp amber gaze behind lens",
             accentColorHex = "#FFB300",
-            artStyleId = "comic_ink"
+            artStyleId = "comic_ink",
+            iconDrawableResName = "vibe_steampunk"
         )
     )
 

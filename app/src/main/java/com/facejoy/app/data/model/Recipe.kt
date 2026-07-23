@@ -31,7 +31,8 @@ data class ThemeRecipeSpec(
     val additionalElements: String? = null,
     val expressionDesc: String,
     val accentColorHex: String = "#00F2FE",
-    val artStyleId: String = "anime_clean"
+    val artStyleId: String = "anime_clean",
+    val iconDrawableResName: String = "vibe_dragon"
 )
 
 data class StylePreset(

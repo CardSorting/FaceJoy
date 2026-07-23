@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -122,15 +124,10 @@ fun HomeScreen(
                 walletBalance = wallet.balance,
                 onStepChange = { autoWizardStep = it },
                 onPickPhoto = { galleryLauncher.launch("image/*") },
-                onSelectTheme = { theme: ThemeRecipeSpec ->
-                    viewModel.applyThemeRecipe(theme)
-                    autoWizardStep = 3
-                },
                 onSelectAspect = { aspect ->
                     viewModel.updateRecipeAspectRatio(aspect)
-                    autoWizardStep = 4
+                    autoWizardStep = 3
                 },
-                onRandomize = { viewModel.randomizeMixologistRecipe() },
                 onStartGeneration = {
                     viewModel.startGeneration()
                     onNavigateToReveal()
@@ -206,7 +203,7 @@ private fun HeaderBar(
             Column {
                 Text("LIVE STYLE CHANGER", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Text(
-                    text = if (isAutoMode) "Auto Mode • 4-Step Wizard" else "Advanced Mode • Filter Array",
+                    text = if (isAutoMode) "Auto Mode • 3-Step Wizard" else "Advanced Mode • Filter Array",
                     color = TextSecondary,
                     fontSize = 11.sp
                 )
@@ -272,18 +269,16 @@ private fun AutoWizardSection(
     walletBalance: Int,
     onStepChange: (Int) -> Unit,
     onPickPhoto: () -> Unit,
-    onSelectTheme: (ThemeRecipeSpec) -> Unit,
     onSelectAspect: (String) -> Unit,
-    onRandomize: () -> Unit,
     onStartGeneration: () -> Unit
 ) {
     Column {
-        // Step Indicators Bar
+        // 3-Step Indicators Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            listOf(1 to "1. Selfie", 2 to "2. Vibe", 3 to "3. Frame", 4 to "4. Ready").forEach { (stepNum, stepLabel) ->
+            listOf(1 to "1. Selfie", 2 to "2. Frame", 3 to "3. Ready").forEach { (stepNum, stepLabel) ->
                 val isSelected = step == stepNum
                 val isCompleted = step > stepNum || (stepNum == 1 && activePhoto != null)
 
@@ -312,9 +307,8 @@ private fun AutoWizardSection(
 
         when (step) {
             1 -> StepOneCard(activePhoto = activePhoto, accentColor = accentColor, onPickPhoto = onPickPhoto, onNext = { onStepChange(2) })
-            2 -> StepTwoCard(selectedRecipe = selectedRecipe, onSelectTheme = onSelectTheme, onRandomize = onRandomize, onNext = { onStepChange(3) })
-            3 -> StepThreeCard(selectedRecipe = selectedRecipe, onSelectAspect = onSelectAspect, onNext = { onStepChange(4) })
-            else -> StepFourCard(activePhoto = activePhoto, selectedRecipe = selectedRecipe, walletBalance = walletBalance, onStartGeneration = onStartGeneration)
+            2 -> StepTwoFrameCard(selectedRecipe = selectedRecipe, onSelectAspect = onSelectAspect, onNext = { onStepChange(3) })
+            else -> StepThreeReadyCard(activePhoto = activePhoto, selectedRecipe = selectedRecipe, walletBalance = walletBalance, onStartGeneration = onStartGeneration)
         }
     }
 }
@@ -360,91 +354,13 @@ private fun StepOneCard(
             enabled = activePhoto != null,
             colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
         ) {
-            Text("Next Step: Pick Vibe Style →", color = VoidBlack, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-@Composable
-private fun StepTwoCard(
-    selectedRecipe: VariationRecipe,
-    onSelectTheme: (ThemeRecipeSpec) -> Unit,
-    onRandomize: () -> Unit,
-    onNext: () -> Unit
-) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Step 2: Choose 1-Tap Vibe Style", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            IconButton(onClick = onRandomize) {
-                Icon(imageVector = Icons.Default.Casino, contentDescription = "Surprise Me", tint = NeonCyan)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PresetLibrary.THEME_RECIPES.forEach { theme ->
-                val isSelected = selectedRecipe.themeRecipeSpec?.id == theme.id
-                val badgeColor = try { Color(android.graphics.Color.parseColor(theme.rarity.badgeColorHex)) } catch (e: Exception) { NeonCyan }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(if (isSelected) DarkSurfaceVariant else CardBackground)
-                        .border(if (isSelected) 2.dp else 1.dp, if (isSelected) NeonCyan else GlassBorder, RoundedCornerShape(16.dp))
-                        .clickable { onSelectTheme(theme) }
-                        .padding(14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(badgeColor.copy(alpha = 0.2f))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                ) {
-                                    Text(theme.rarity.label, color = badgeColor, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(theme.title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(theme.costumeDesc, color = TextSecondary, fontSize = 12.sp)
-                        }
-
-                        if (isSelected) {
-                            Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(NeonCyan), contentAlignment = Alignment.Center) {
-                                Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = VoidBlack, modifier = Modifier.size(16.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-        Button(
-            onClick = onNext,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
-        ) {
             Text("Next Step: Select Canvas Frame →", color = VoidBlack, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-private fun StepThreeCard(
+private fun StepTwoFrameCard(
     selectedRecipe: VariationRecipe,
     onSelectAspect: (String) -> Unit,
     onNext: () -> Unit
@@ -452,7 +368,7 @@ private fun StepThreeCard(
     val aspectRatios = listOf("1:1" to "1:1 Avatar", "9:16" to "9:16 Story", "4:5" to "4:5 Social")
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Step 3: Select Canvas Frame Aspect Ratio", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("Step 2: Select Canvas Frame Aspect Ratio", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(4.dp))
         Text("Choose framing format for social media avatars or stories", color = TextSecondary, fontSize = 12.sp)
         Spacer(modifier = Modifier.height(14.dp))
@@ -497,16 +413,16 @@ private fun StepThreeCard(
 }
 
 @Composable
-private fun StepFourCard(
+private fun StepThreeReadyCard(
     activePhoto: UserPhoto?,
     selectedRecipe: VariationRecipe,
     walletBalance: Int,
     onStartGeneration: () -> Unit
 ) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Step 4: Ready for Transformation!", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Step 3: Ready for Transformation!", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(6.dp))
-        Text("Style: ${PromptBuilder.getRecipeStyleName(selectedRecipe)} (${selectedRecipe.aspectRatio} Frame)", color = NeonCyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text("Canvas Frame: ${selectedRecipe.aspectRatio}", color = NeonCyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.height(14.dp))
 
         NeonButton(
