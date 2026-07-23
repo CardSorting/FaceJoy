@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Casino
@@ -32,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,15 +56,18 @@ fun HomeScreen(
     val activePhoto by viewModel.activePhoto.collectAsState()
     val wallet by viewModel.wallet.collectAsState()
     val selectedRecipe by viewModel.selectedRecipe.collectAsState()
-    val savedCustomRecipes by viewModel.savedCustomRecipes.collectAsState()
 
-    var isAutoMode by remember { mutableStateOf(true) } // true: Auto 1-Tap Magic, false: Advanced Filters Array (No Sliders)
+    var isAutoMode by remember { mutableStateOf(true) } // true: Auto Step Wizard, false: Advanced Filters Array (No Sliders)
+    var autoWizardStep by remember { mutableStateOf(1) } // 1: Selfie, 2: Vibe, 3: Frame, 4: Ready
     var showSettingsDrawer by remember { mutableStateOf(false) }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        uri?.let { viewModel.selectPhoto(it) }
+        uri?.let {
+            viewModel.selectPhoto(it)
+            if (autoWizardStep == 1) autoWizardStep = 2 // Auto advance to Step 2!
+        }
     }
 
     val themePacks = PresetLibrary.THEME_RECIPES
@@ -108,7 +111,7 @@ fun HomeScreen(
                 ) {
                     if (activePhoto != null) {
                         AsyncImage(
-                            model = activePhoto?.uri,
+                            model = activePhoto!!.uri,
                             contentDescription = "Active Subject Selfie",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
@@ -134,7 +137,7 @@ fun HomeScreen(
                         letterSpacing = 1.sp
                     )
                     Text(
-                        text = if (isAutoMode) "Auto Mode • 1-Tap Transformation" else "Advanced Mode • Clean Filter Array",
+                        text = if (isAutoMode) "Auto Mode • Step Wizard" else "Advanced Mode • Filter Array",
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
@@ -149,7 +152,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 2. Mode Selector Bar: Auto Magic (1-Tap) vs Advanced Filters Array (No Sliders)
+        // 2. Mode Selector Bar: Auto Wizard vs Advanced Array
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -175,7 +178,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "⚡ Auto Magic (1-Tap)",
+                        text = "⚡ Auto Step Wizard",
                         color = if (isAutoMode) VoidBlack else TextPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -201,7 +204,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "🎛️ Advanced Array",
+                        text = "🎛️ Filter Array",
                         color = if (!isAutoMode) VoidBlack else TextPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -212,238 +215,324 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 3. Real-time Camera / Selfie Feed Frame
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(260.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(DarkSurfaceVariant)
-                .border(2.dp, activeAccentComposeColor.copy(alpha = 0.6f), RoundedCornerShape(24.dp))
-                .clickable { galleryLauncher.launch("image/*") },
-            contentAlignment = Alignment.Center
-        ) {
-            if (activePhoto != null) {
-                AsyncImage(
-                    model = activePhoto?.uri,
-                    contentDescription = "Real-time Camera Feed",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = Icons.Default.AddPhotoAlternate,
-                        contentDescription = null,
-                        tint = TextMuted,
-                        modifier = Modifier.size(52.dp)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Tap to upload selfie photo",
-                        color = TextMuted,
-                        fontSize = 14.sp
-                    )
-                }
-            }
-
-            // Top Tag Badge
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 10.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.Black.copy(alpha = 0.6f))
-                    .padding(horizontal = 14.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = if (isAutoMode) "Auto AI Camera Feed" else "Advanced Filter Live Feed",
-                    color = TextPrimary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            // Floating Center Overlay Button
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 16.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(NeonCyan.copy(alpha = 0.9f))
-                    .border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(30.dp))
-                    .clickable { viewModel.randomizeMixologistRecipe() }
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Casino,
-                        contentDescription = null,
-                        tint = VoidBlack,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "SURPRISE ME (AUTO MIX)",
-                        color = VoidBlack,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Saved Custom Presets Row (If Any Saved)
-        if (savedCustomRecipes.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Bookmark,
-                    contentDescription = null,
-                    tint = GlowingAmber,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "My Custom Saved Styles",
-                    color = TextPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(savedCustomRecipes) { custom ->
-                    val isSelected = selectedRecipe.id == custom.id
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) DarkSurfaceVariant else CardBackground)
-                            .border(1.dp, if (isSelected) GlowingAmber else GlassBorder, RoundedCornerShape(12.dp))
-                            .clickable { viewModel.updateRecipe(custom) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Text(
-                            text = custom.customName ?: "Saved Style",
-                            color = if (isSelected) GlowingAmber else TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        // 4. STYLE FILTERS DISPLAY (Auto 1-Tap Mode vs Advanced Filter Array without Sliders!)
+        // 3. AUTO MODE STEP WIZARD PIPELINE
         if (isAutoMode) {
-            // AUTO MODE: 1-Tap Theme Recipe Packs
+            // Step Wizard Progress Bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(
-                    text = "1-Tap Style Collections",
-                    color = TextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Zero setup required",
-                    color = TextSecondary,
-                    fontSize = 11.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                themePacks.forEach { theme ->
-                    val isSelected = selectedRecipe.themeRecipeSpec?.id == theme.id
-                    val badgeColor = try { Color(android.graphics.Color.parseColor(theme.rarity.badgeColorHex)) } catch (e: Exception) { NeonCyan }
+                listOf(
+                    1 to "1. Selfie",
+                    2 to "2. Vibe",
+                    3 to "3. Frame",
+                    4 to "4. Transform"
+                ).forEach { (stepNum, stepLabel) ->
+                    val isSelected = autoWizardStep == stepNum
+                    val isCompleted = autoWizardStep > stepNum || (stepNum == 1 && activePhoto != null)
 
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (isSelected) DarkSurfaceVariant else CardBackground)
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (isSelected) NeonCyan else DarkSurface)
                             .border(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) NeonCyan else GlassBorder,
-                                shape = RoundedCornerShape(16.dp)
+                                width = if (isCompleted && !isSelected) 1.dp else 0.dp,
+                                color = if (isCompleted && !isSelected) EmeraldGreen else Color.Transparent,
+                                shape = RoundedCornerShape(12.dp)
                             )
-                            .clickable { viewModel.applyThemeRecipe(theme) }
-                            .padding(14.dp)
+                            .clickable { autoWizardStep = stepNum }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
-                                            .background(badgeColor.copy(alpha = 0.2f))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = theme.rarity.label,
-                                            color = badgeColor,
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = theme.title,
-                                        color = TextPrimary,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                Text(
-                                    text = theme.costumeDesc,
-                                    color = TextSecondary,
-                                    fontSize = 12.sp
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stepLabel,
+                                color = if (isSelected) VoidBlack else TextPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            if (isCompleted && !isSelected) {
+                                Spacer(modifier = Modifier.width(2.dp))
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = EmeraldGreen,
+                                    modifier = Modifier.size(12.dp)
                                 )
-                            }
-
-                            if (isSelected) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clip(CircleShape)
-                                        .background(NeonCyan),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = VoidBlack,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
                             }
                         }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Step Content Display
+            when (autoWizardStep) {
+                1 -> {
+                    // Step 1: Pick Selfie
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Step 1: Upload Your Selfie Photo",
+                            color = TextPrimary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Select a clear front-facing face photo for optimal avatar AI generation",
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(DarkSurfaceVariant)
+                                .border(2.dp, activeAccentComposeColor, RoundedCornerShape(20.dp))
+                                .clickable { galleryLauncher.launch("image/*") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (activePhoto != null) {
+                                AsyncImage(
+                                    model = activePhoto!!.uri,
+                                    contentDescription = "Active Selfie",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(
+                                        imageVector = Icons.Default.AddPhotoAlternate,
+                                        contentDescription = null,
+                                        tint = NeonCyan,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text("Tap to Choose Photo", color = NeonCyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Button(
+                            onClick = { autoWizardStep = 2 },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = activePhoto != null,
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                        ) {
+                            Text("Next Step: Pick Vibe Style →", color = VoidBlack, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                2 -> {
+                    // Step 2: Pick 1-Tap Vibe Collection
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Step 2: Choose 1-Tap Vibe Style",
+                                color = TextPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            IconButton(onClick = { viewModel.randomizeMixologistRecipe() }) {
+                                Icon(imageVector = Icons.Default.Casino, contentDescription = "Surprise Me", tint = NeonCyan)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            themePacks.forEach { theme ->
+                                val isSelected = selectedRecipe.themeRecipeSpec?.id == theme.id
+                                val badgeColor = try { Color(android.graphics.Color.parseColor(theme.rarity.badgeColorHex)) } catch (e: Exception) { NeonCyan }
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(if (isSelected) DarkSurfaceVariant else CardBackground)
+                                        .border(
+                                            width = if (isSelected) 2.dp else 1.dp,
+                                            color = if (isSelected) NeonCyan else GlassBorder,
+                                            shape = RoundedCornerShape(16.dp)
+                                        )
+                                        .clickable {
+                                            viewModel.applyThemeRecipe(theme)
+                                            autoWizardStep = 3 // Auto advance to Step 3!
+                                        }
+                                        .padding(14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .clip(RoundedCornerShape(6.dp))
+                                                        .background(badgeColor.copy(alpha = 0.2f))
+                                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                ) {
+                                                    Text(
+                                                        text = theme.rarity.label,
+                                                        color = badgeColor,
+                                                        fontSize = 9.sp,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(
+                                                    text = theme.title,
+                                                    color = TextPrimary,
+                                                    fontSize = 15.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = theme.costumeDesc,
+                                                color = TextSecondary,
+                                                fontSize = 12.sp
+                                            )
+                                        }
+
+                                        if (isSelected) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(24.dp)
+                                                    .clip(CircleShape)
+                                                    .background(NeonCyan),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Check,
+                                                    contentDescription = null,
+                                                    tint = VoidBlack,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Button(
+                            onClick = { autoWizardStep = 3 },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                        ) {
+                            Text("Next Step: Select Canvas Frame →", color = VoidBlack, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                3 -> {
+                    // Step 3: Select Canvas Frame
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Step 3: Select Canvas Frame Aspect Ratio",
+                            color = TextPrimary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Choose framing format for social media avatars or stories",
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            aspectRatios.forEach { (ratioKey, ratioLabel) ->
+                                val isSelected = selectedRecipe.aspectRatio == ratioKey
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (isSelected) DarkSurfaceVariant else CardBackground)
+                                        .border(if (isSelected) 2.dp else 1.dp, if (isSelected) NeonCyan else GlassBorder, RoundedCornerShape(14.dp))
+                                        .clickable {
+                                            viewModel.updateRecipeAspectRatio(ratioKey)
+                                            autoWizardStep = 4
+                                        }
+                                        .padding(14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(imageVector = Icons.Default.Crop, contentDescription = null, tint = NeonCyan)
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            Text(ratioLabel, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        if (isSelected) Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = NeonCyan)
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Button(
+                            onClick = { autoWizardStep = 4 },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                        ) {
+                            Text("Next Step: Ready to Transform →", color = VoidBlack, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                else -> {
+                    // Step 4: Ready to Transform
+                    GlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Step 4: Ready for Transformation!",
+                            color = TextPrimary,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Style: ${PromptBuilder.getRecipeStyleName(selectedRecipe)} (${selectedRecipe.aspectRatio} Frame)",
+                            color = NeonCyan,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        NeonButton(
+                            text = "⚡ TRANSFORM SELFIE NOW (1 Credit)",
+                            onClick = {
+                                viewModel.startGeneration()
+                                onNavigateToReveal()
+                            },
+                            enabled = activePhoto != null && wallet.balance >= 1
+                        )
+                    }
+                }
+            }
         } else {
-            // ADVANCED MODE: Clean Array of Style Filters (NO SLIDERS!)
+            // ADVANCED MODE: Clean Filter Array without Sliders!
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -535,23 +624,22 @@ fun HomeScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            NeonButton(
+                text = "🎨 SAVE STYLE TO AVATAR (1 Credit)",
+                onClick = {
+                    viewModel.startGeneration()
+                    onNavigateToReveal()
+                },
+                enabled = activePhoto != null && wallet.balance >= 1
+            )
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // 5. Main Action Button
-        NeonButton(
-            text = "🎨 SAVE STYLE TO AVATAR (1 Credit)",
-            onClick = {
-                viewModel.startGeneration()
-                onNavigateToReveal()
-            },
-            enabled = activePhoto != null && wallet.balance >= 1
-        )
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 6. Bottom Control Pills
+        // 4. Bottom Control Pills
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
