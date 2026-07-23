@@ -30,6 +30,7 @@ import com.facejoy.app.ui.theme.VoidBlack
 import com.facejoy.app.ui.viewmodel.MainViewModel
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
+    object Splash : Screen("splash", "Splash", Icons.Default.AutoAwesome)
     object Home : Screen("home", "Live Studio", Icons.Default.AutoAwesome)
     object Reveal : Screen("reveal", "Reveal", Icons.Default.AutoAwesome)
     object Gallery : Screen("gallery", "My Avatars", Icons.Default.Collections)
@@ -47,7 +48,7 @@ class MainActivity : ComponentActivity() {
             FaceJoyTheme {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Home.route
+                val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Splash.route
 
                 val bottomNavItems = listOf(
                     Screen.Home,
@@ -55,45 +56,49 @@ class MainActivity : ComponentActivity() {
                     Screen.Wallet
                 )
 
+                val showBottomBar = currentRoute != Screen.Splash.route
+
                 Scaffold(
                     bottomBar = {
-                        NavigationBar(
-                            containerColor = DarkSurface,
-                            tonalElevation = 8.dp
-                        ) {
-                            bottomNavItems.forEach { screen ->
-                                val selected = currentRoute == screen.route
-                                NavigationBarItem(
-                                    icon = {
-                                        Icon(
-                                            imageVector = screen.icon,
-                                            contentDescription = screen.title,
-                                            tint = if (selected) NeonCyan else TextMuted
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = screen.title,
-                                            color = if (selected) NeonCyan else TextMuted,
-                                            fontSize = 11.sp
-                                        )
-                                    },
-                                    selected = selected,
-                                    onClick = {
-                                        if (currentRoute != screen.route) {
-                                            navController.navigate(screen.route) {
-                                                popUpTo(navController.graph.startDestinationId) {
-                                                    saveState = true
+                        if (showBottomBar) {
+                            NavigationBar(
+                                containerColor = DarkSurface,
+                                tonalElevation = 8.dp
+                            ) {
+                                bottomNavItems.forEach { screen ->
+                                    val selected = currentRoute == screen.route
+                                    NavigationBarItem(
+                                        icon = {
+                                            Icon(
+                                                imageVector = screen.icon,
+                                                contentDescription = screen.title,
+                                                tint = if (selected) NeonCyan else TextMuted
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = screen.title,
+                                                color = if (selected) NeonCyan else TextMuted,
+                                                fontSize = 11.sp
+                                            )
+                                        },
+                                        selected = selected,
+                                        onClick = {
+                                            if (currentRoute != screen.route) {
+                                                navController.navigate(screen.route) {
+                                                    popUpTo(navController.graph.startDestinationId) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
                                                 }
-                                                launchSingleTop = true
-                                                restoreState = true
                                             }
-                                        }
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = VoidBlack
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            indicatorColor = VoidBlack
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
                     }
@@ -101,8 +106,17 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.padding(innerPadding)) {
                         NavHost(
                             navController = navController,
-                            startDestination = Screen.Home.route
+                            startDestination = Screen.Splash.route
                         ) {
+                            composable(Screen.Splash.route) {
+                                GalXSplashScreen(
+                                    onSplashComplete = {
+                                        navController.navigate(Screen.Home.route) {
+                                            popUpTo(Screen.Splash.route) { inclusive = true }
+                                        }
+                                    }
+                                )
+                            }
                             composable(Screen.Home.route) {
                                 HomeScreen(
                                     viewModel = viewModel,

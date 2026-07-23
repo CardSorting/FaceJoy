@@ -236,11 +236,12 @@ private fun HeaderBar(
             Spacer(modifier = Modifier.width(10.dp))
 
             Column {
-                Text("LIVE STYLE CHANGER", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("GAL-X STUDIO", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                 Text(
                     text = if (isAutoMode) "Auto Mode • 3-Step Wizard" else "Advanced Mode • Filter Array",
-                    color = TextSecondary,
-                    fontSize = 11.sp
+                    color = NeonCyan,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }

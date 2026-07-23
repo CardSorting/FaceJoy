@@ -11,6 +11,7 @@ val NeonCyan = Color(0xFF00F2FE)
 val ElectricBlue = Color(0xFF4FACFE)
 val NeonPurple = Color(0xFF7F00FF)
 val HotPink = Color(0xFFFF2A85)
+val MagentaPink = Color(0xFFFF007F)
 val GlowingAmber = Color(0xFFFFB300)
 val EmeraldGreen = Color(0xFF00E676)
 
