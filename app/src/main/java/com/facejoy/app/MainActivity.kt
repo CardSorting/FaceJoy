@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.ElectricBolt
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -31,8 +30,7 @@ import com.facejoy.app.ui.theme.VoidBlack
 import com.facejoy.app.ui.viewmodel.MainViewModel
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
-    object Home : Screen("home", "Home Studio", Icons.Default.AutoAwesome)
-    object Studio : Screen("studio", "Style Mixer", Icons.Default.Palette)
+    object Home : Screen("home", "Live Studio", Icons.Default.AutoAwesome)
     object Reveal : Screen("reveal", "Reveal", Icons.Default.AutoAwesome)
     object Gallery : Screen("gallery", "My Avatars", Icons.Default.Collections)
     object Wallet : Screen("wallet", "Credits", Icons.Default.ElectricBolt)
@@ -53,7 +51,6 @@ class MainActivity : ComponentActivity() {
 
                 val bottomNavItems = listOf(
                     Screen.Home,
-                    Screen.Studio,
                     Screen.Gallery,
                     Screen.Wallet
                 )
@@ -109,16 +106,9 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.Home.route) {
                                 HomeScreen(
                                     viewModel = viewModel,
-                                    onNavigateToStudio = { navController.navigate(Screen.Studio.route) },
                                     onNavigateToReveal = { navController.navigate(Screen.Reveal.route) },
                                     onNavigateToWallet = { navController.navigate(Screen.Wallet.route) },
                                     onNavigateToGallery = { navController.navigate(Screen.Gallery.route) }
-                                )
-                            }
-                            composable(Screen.Studio.route) {
-                                StudioScreen(
-                                    viewModel = viewModel,
-                                    onNavigateToReveal = { navController.navigate(Screen.Reveal.route) }
                                 )
                             }
                             composable(Screen.Reveal.route) {
@@ -130,7 +120,7 @@ class MainActivity : ComponentActivity() {
                             composable(Screen.Gallery.route) {
                                 GalleryScreen(
                                     viewModel = viewModel,
-                                    onNavigateToStudio = { navController.navigate(Screen.Studio.route) }
+                                    onNavigateToStudio = { navController.navigate(Screen.Home.route) }
                                 )
                             }
                             composable(Screen.Wallet.route) {
