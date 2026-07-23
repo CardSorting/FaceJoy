@@ -1,0 +1,171 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.facejoy.app"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:4:5-67
+11-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:5:5-79
+12-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:5:22-76
+13    <uses-permission android:name="android.permission.CAMERA" />
+13-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:6:5-65
+13-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:6:22-62
+14    <uses-permission
+14-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:7:5-107
+15        android:name="android.permission.READ_EXTERNAL_STORAGE"
+15-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:7:22-77
+16        android:maxSdkVersion="32" />
+16-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:7:78-104
+17    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+17-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:8:5-76
+17-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:8:22-73
+18
+19    <uses-feature
+19-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:10:5-85
+20        android:name="android.hardware.camera"
+20-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:10:19-57
+21        android:required="false" />
+21-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:10:58-82
+22
+23    <permission
+23-->[androidx.core:core:1.12.0] /Users/bozoegg/.gradle/caches/transforms-4/f1fb2b9b628f33ac12cd0a54d0087dd0/transformed/core-1.12.0/AndroidManifest.xml:22:5-24:47
+24        android:name="com.facejoy.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+24-->[androidx.core:core:1.12.0] /Users/bozoegg/.gradle/caches/transforms-4/f1fb2b9b628f33ac12cd0a54d0087dd0/transformed/core-1.12.0/AndroidManifest.xml:23:9-81
+25        android:protectionLevel="signature" />
+25-->[androidx.core:core:1.12.0] /Users/bozoegg/.gradle/caches/transforms-4/f1fb2b9b628f33ac12cd0a54d0087dd0/transformed/core-1.12.0/AndroidManifest.xml:24:9-44
+26
+27    <uses-permission android:name="com.facejoy.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+27-->[androidx.core:core:1.12.0] /Users/bozoegg/.gradle/caches/transforms-4/f1fb2b9b628f33ac12cd0a54d0087dd0/transformed/core-1.12.0/AndroidManifest.xml:26:5-97
+27-->[androidx.core:core:1.12.0] /Users/bozoegg/.gradle/caches/transforms-4/f1fb2b9b628f33ac12cd0a54d0087dd0/transformed/core-1.12.0/AndroidManifest.xml:26:22-94
+28
+29    <application
+29-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:12:5-40:19
+30        android:allowBackup="true"
+30-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:13:9-35
+31        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+31-->[androidx.core:core:1.12.0] /Users/bozoegg/.gradle/caches/transforms-4/f1fb2b9b628f33ac12cd0a54d0087dd0/transformed/core-1.12.0/AndroidManifest.xml:28:18-86
+32        android:extractNativeLibs="false"
+33        android:icon="@mipmap/ic_launcher"
+33-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:14:9-43
+34        android:label="@string/app_name"
+34-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:15:9-41
+35        android:roundIcon="@mipmap/ic_launcher_round"
+35-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:16:9-54
+36        android:supportsRtl="true"
+36-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:17:9-35
+37        android:theme="@style/Theme.FaceJoy" >
+37-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:18:9-45
+38        <provider
+39            android:name="androidx.core.content.FileProvider"
+39-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:21:13-62
+40            android:authorities="com.facejoy.app.fileprovider"
+40-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:22:13-64
+41            android:exported="false"
+41-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:23:13-37
+42            android:grantUriPermissions="true" >
+42-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:24:13-47
+43            <meta-data
+43-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:25:13-27:54
+44                android:name="android.support.FILE_PROVIDER_PATHS"
+44-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:26:17-67
+45                android:resource="@xml/file_paths" />
+45-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:27:17-51
+46        </provider>
+47
+48        <activity
+48-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:30:9-39:20
+49            android:name="com.facejoy.app.MainActivity"
+49-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:31:13-41
+50            android:exported="true"
+50-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:32:13-36
+51            android:theme="@style/Theme.FaceJoy"
+51-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:33:13-49
+52            android:windowSoftInputMode="adjustResize" >
+52-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:34:13-55
+53            <intent-filter>
+53-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:35:13-38:29
+54                <action android:name="android.intent.action.MAIN" />
+54-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:36:17-69
+54-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:36:25-66
+55
+56                <category android:name="android.intent.category.LAUNCHER" />
+56-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:37:17-77
+56-->/Users/bozoegg/Desktop/FaceJoy/app/src/main/AndroidManifest.xml:37:27-74
+57            </intent-filter>
+58        </activity>
+59
+60        <provider
+60-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+61            android:name="androidx.startup.InitializationProvider"
+61-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+62            android:authorities="com.facejoy.app.androidx-startup"
+62-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+63            android:exported="false" >
+63-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+64            <meta-data
+64-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+65                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+65-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+66                android:value="androidx.startup" />
+66-->[androidx.emoji2:emoji2:1.3.0] /Users/bozoegg/.gradle/caches/transforms-4/1e2a5417680a8d7304fd197653a15ae7/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+67            <meta-data
+67-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/bozoegg/.gradle/caches/transforms-4/67cad66e4a6a9f887f65e6bb38f327e9/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:29:13-31:52
+68                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+68-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/bozoegg/.gradle/caches/transforms-4/67cad66e4a6a9f887f65e6bb38f327e9/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:30:17-78
+69                android:value="androidx.startup" />
+69-->[androidx.lifecycle:lifecycle-process:2.7.0] /Users/bozoegg/.gradle/caches/transforms-4/67cad66e4a6a9f887f65e6bb38f327e9/transformed/lifecycle-process-2.7.0/AndroidManifest.xml:31:17-49
+70            <meta-data
+70-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+71                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+71-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+72                android:value="androidx.startup" />
+72-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+73        </provider>
+74
+75        <receiver
+75-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+76            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+76-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+77            android:directBootAware="false"
+77-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+78            android:enabled="true"
+78-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+79            android:exported="true"
+79-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+80            android:permission="android.permission.DUMP" >
+80-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+81            <intent-filter>
+81-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+82                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+82-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+83            </intent-filter>
+84            <intent-filter>
+84-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+85                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+85-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+86            </intent-filter>
+87            <intent-filter>
+87-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+88                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+88-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+89            </intent-filter>
+90            <intent-filter>
+90-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+91                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+91-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+91-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/bozoegg/.gradle/caches/transforms-4/8bbe66da4f9ecbb41eac4dc10343db58/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+92            </intent-filter>
+93        </receiver>
+94    </application>
+95
+96</manifest>
