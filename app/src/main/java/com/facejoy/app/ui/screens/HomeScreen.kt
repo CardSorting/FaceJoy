@@ -117,50 +117,81 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        if (isAutoMode) {
-            AutoWizardSection(
-                step = autoWizardStep,
-                activePhoto = activePhoto,
-                selectedRecipe = selectedRecipe,
-                accentColor = activeAccentComposeColor,
-                walletBalance = wallet.balance,
-                onStepChange = { autoWizardStep = it },
-                onPickPhoto = { galleryLauncher.launch("image/*") },
-                onSelectAspect = { aspect ->
-                    viewModel.updateRecipeAspectRatio(aspect)
-                    autoWizardStep = 3
-                },
-                onStartGeneration = {
-                    viewModel.startGeneration()
-                    onNavigateToReveal()
-                }
-            )
-        } else {
-            AdvancedFilterSection(
-                selectedRecipe = selectedRecipe,
-                activePhoto = activePhoto,
-                walletBalance = wallet.balance,
-                onSelectStyle = { styleId -> viewModel.updateRecipeArtStyle(styleId) },
-                onStartGeneration = {
-                    viewModel.startGeneration()
-                    onNavigateToReveal()
-                }
-            )
+        // Fixed-Height Central Stage Container (No Vertical Layout Jumps)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(410.dp)
+        ) {
+            if (isAutoMode) {
+                AutoWizardSection(
+                    step = autoWizardStep,
+                    activePhoto = activePhoto,
+                    selectedRecipe = selectedRecipe,
+                    accentColor = activeAccentComposeColor,
+                    onStepChange = { autoWizardStep = it },
+                    onPickPhoto = { galleryLauncher.launch("image/*") },
+                    onSelectAspect = { aspect ->
+                        viewModel.updateRecipeAspectRatio(aspect)
+                        autoWizardStep = 3
+                    }
+                )
+            } else {
+                AdvancedFilterSection(
+                    selectedRecipe = selectedRecipe,
+                    onSelectStyle = { styleId -> viewModel.updateRecipeArtStyle(styleId) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Bottom Action Bar
-        BottomActionBar(
-            showDrawer = showSettingsDrawer,
-            selectedRecipe = selectedRecipe,
-            aspectRatios = aspectRatios,
-            onToggleDrawer = { showSettingsDrawer = !showSettingsDrawer },
-            onNavigateToGallery = onNavigateToGallery,
-            onSelectAspectRatio = { viewModel.updateRecipeAspectRatio(it) }
-        )
+        // Anchored Action Dock (Permanent Unchanging Y-Position)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            val ctaText = when {
+                isAutoMode && autoWizardStep == 1 -> if (activePhoto != null) "Next Step: Select Canvas Frame →" else "📷 Select Face Selfie Photo"
+                isAutoMode && autoWizardStep == 2 -> "Next Step: Ready to Transform →"
+                else -> "⚡ TRANSFORM SELFIE NOW (1 Credit)"
+            }
 
-        Spacer(modifier = Modifier.height(30.dp))
+            val ctaEnabled = when {
+                isAutoMode && autoWizardStep == 1 -> activePhoto != null
+                isAutoMode && autoWizardStep == 2 -> true
+                else -> activePhoto != null && wallet.balance >= 1
+            }
+
+            NeonButton(
+                text = ctaText,
+                onClick = {
+                    if (isAutoMode && autoWizardStep == 1) {
+                        if (activePhoto == null) galleryLauncher.launch("image/*") else autoWizardStep = 2
+                    } else if (isAutoMode && autoWizardStep == 2) {
+                        autoWizardStep = 3
+                    } else {
+                        viewModel.startGeneration()
+                        onNavigateToReveal()
+                    }
+                },
+                enabled = ctaEnabled
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Bottom Action Pills (Preview Avatar & Canvas Frame)
+            BottomActionBar(
+                showDrawer = showSettingsDrawer,
+                selectedRecipe = selectedRecipe,
+                aspectRatios = aspectRatios,
+                onToggleDrawer = { showSettingsDrawer = !showSettingsDrawer },
+                onNavigateToGallery = onNavigateToGallery,
+                onSelectAspectRatio = { viewModel.updateRecipeAspectRatio(it) }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
@@ -268,11 +299,9 @@ private fun AutoWizardSection(
     activePhoto: UserPhoto?,
     selectedRecipe: VariationRecipe,
     accentColor: Color,
-    walletBalance: Int,
     onStepChange: (Int) -> Unit,
     onPickPhoto: () -> Unit,
-    onSelectAspect: (String) -> Unit,
-    onStartGeneration: () -> Unit
+    onSelectAspect: (String) -> Unit
 ) {
     Column {
         // 3-Step Indicators Bar
@@ -308,9 +337,9 @@ private fun AutoWizardSection(
         Spacer(modifier = Modifier.height(14.dp))
 
         when (step) {
-            1 -> StepOneCard(activePhoto = activePhoto, accentColor = accentColor, onPickPhoto = onPickPhoto, onNext = { onStepChange(2) })
-            2 -> StepTwoFrameCard(selectedRecipe = selectedRecipe, onSelectAspect = onSelectAspect, onNext = { onStepChange(3) })
-            else -> StepThreeReadyCard(activePhoto = activePhoto, selectedRecipe = selectedRecipe, walletBalance = walletBalance, onStartGeneration = onStartGeneration)
+            1 -> StepOneCard(activePhoto = activePhoto, accentColor = accentColor, onPickPhoto = onPickPhoto)
+            2 -> StepTwoFrameCard(selectedRecipe = selectedRecipe, onSelectAspect = onSelectAspect)
+            else -> StepThreeReadyCard(activePhoto = activePhoto, selectedRecipe = selectedRecipe)
         }
     }
 }
@@ -319,8 +348,7 @@ private fun AutoWizardSection(
 private fun StepOneCard(
     activePhoto: UserPhoto?,
     accentColor: Color,
-    onPickPhoto: () -> Unit,
-    onNext: () -> Unit
+    onPickPhoto: () -> Unit
 ) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Text("Step 1: Upload Your Selfie Photo", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -331,7 +359,7 @@ private fun StepOneCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(240.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(DarkSurfaceVariant)
                 .border(2.dp, accentColor, RoundedCornerShape(20.dp))
@@ -348,24 +376,13 @@ private fun StepOneCard(
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-        Button(
-            onClick = onNext,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = activePhoto != null,
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
-        ) {
-            Text("Next Step: Select Canvas Frame →", color = VoidBlack, fontWeight = FontWeight.Bold)
-        }
     }
 }
 
 @Composable
 private fun StepTwoFrameCard(
     selectedRecipe: VariationRecipe,
-    onSelectAspect: (String) -> Unit,
-    onNext: () -> Unit
+    onSelectAspect: (String) -> Unit
 ) {
     val aspectRatios = listOf("1:1" to "1:1 Avatar", "9:16" to "9:16 Story", "4:5" to "4:5 Social")
 
@@ -402,24 +419,13 @@ private fun StepTwoFrameCard(
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-        Button(
-            onClick = onNext,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
-        ) {
-            Text("Next Step: Ready to Transform →", color = VoidBlack, fontWeight = FontWeight.Bold)
-        }
     }
 }
 
 @Composable
 private fun StepThreeReadyCard(
     activePhoto: UserPhoto?,
-    selectedRecipe: VariationRecipe,
-    walletBalance: Int,
-    onStartGeneration: () -> Unit
+    selectedRecipe: VariationRecipe
 ) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Text("Step 3: Ready for Transformation!", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -427,21 +433,27 @@ private fun StepThreeReadyCard(
         Text("Canvas Frame: ${selectedRecipe.aspectRatio}", color = NeonCyan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.height(14.dp))
 
-        NeonButton(
-            text = "⚡ TRANSFORM SELFIE NOW (1 Credit)",
-            onClick = onStartGeneration,
-            enabled = activePhoto != null && walletBalance >= 1
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(DarkSurfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            if (activePhoto != null) {
+                AsyncImage(model = activePhoto.uri, contentDescription = "Ready Preview", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else {
+                Text("Ready to Generate Avatar", color = TextSecondary, fontSize = 13.sp)
+            }
+        }
     }
 }
 
 @Composable
 private fun AdvancedFilterSection(
     selectedRecipe: VariationRecipe,
-    activePhoto: UserPhoto?,
-    walletBalance: Int,
-    onSelectStyle: (String) -> Unit,
-    onStartGeneration: () -> Unit
+    onSelectStyle: (String) -> Unit
 ) {
     var currentPage by remember { mutableIntStateOf(0) }
     val pageSize = 4
@@ -573,14 +585,6 @@ private fun AdvancedFilterSection(
                 Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Next", tint = if (currentPage < totalPages - 1) NeonCyan else TextSecondary, modifier = Modifier.size(16.dp))
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        NeonButton(
-            text = "🎨 SAVE STYLE TO AVATAR (1 Credit)",
-            onClick = onStartGeneration,
-            enabled = activePhoto != null && walletBalance >= 1
-        )
     }
 }
 
