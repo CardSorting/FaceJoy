@@ -4,12 +4,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +24,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,11 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.facejoy.app.data.model.PresetCategory
+import coil.compose.AsyncImage
 import com.facejoy.app.data.model.StylePreset
 import com.facejoy.app.domain.PresetLibrary
 import com.facejoy.app.domain.PromptBuilder
@@ -54,25 +56,20 @@ fun StudioScreen(
     val activePhoto by viewModel.activePhoto.collectAsState()
     val wallet by viewModel.wallet.collectAsState()
 
-    var wizardStep by remember { mutableStateOf(1) } // 1: Art Style, 2: Outfit & Headwear, 3: Background World, 4: Mood & Glow
-    var searchQuery by remember { mutableStateOf("") }
+    var activeTab by remember { mutableStateOf(1) } // 1: Style, 2: Outfit, 3: World, 4: Effects
+    var showFineTune by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var customRecipeName by remember { mutableStateOf("") }
 
-    val stepTitle = when (wizardStep) {
-        1 -> "Step 1: Choose Art Style"
-        2 -> "Step 2: Choose Outfit & Headwear"
-        3 -> "Step 3: Choose Background World"
-        else -> "Step 4: Choose Mood & Glow Effects"
-    }
+    val activeAccentComposeColor = try {
+        Color(android.graphics.Color.parseColor(selectedRecipe.accentColor ?: "#00F2FE"))
+    } catch (e: Exception) { NeonCyan }
 
-    val currentCategoryPresets: List<StylePreset> = when (wizardStep) {
+    val currentPresets: List<StylePreset> = when (activeTab) {
         1 -> PresetLibrary.ART_STYLES
         2 -> PresetLibrary.ACCESSORIES
         3 -> PresetLibrary.BACKGROUNDS
         else -> PresetLibrary.VFX
-    }.filter {
-        searchQuery.isBlank() || it.label.contains(searchQuery, ignoreCase = true) || it.description.contains(searchQuery, ignoreCase = true)
     }
 
     val accentColors = listOf(
@@ -87,7 +84,7 @@ fun StudioScreen(
     val aspectRatios = listOf(
         "1:1" to "1:1 Avatar",
         "9:16" to "9:16 Story",
-        "4:5" to "4:5 Social Feed"
+        "4:5" to "4:5 Social"
     )
 
     Column(
@@ -99,82 +96,61 @@ fun StudioScreen(
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Title Header
-        Row(
+        // 1. Hero Live Preview Header (Clean & Uncluttered)
+        GlassCard(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            borderColor = activeAccentComposeColor
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Palette,
-                    contentDescription = null,
-                    tint = NeonCyan,
-                    modifier = Modifier.size(26.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Style Mixer",
-                    color = TextPrimary,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Row {
-                IconButton(onClick = { showSaveDialog = true }) {
-                    Icon(
-                        imageVector = Icons.Default.Bookmark,
-                        contentDescription = "Save Custom Preset",
-                        tint = GlowingAmber,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                IconButton(onClick = { viewModel.randomizeMixologistRecipe() }) {
-                    Icon(
-                        imageVector = Icons.Default.Casino,
-                        contentDescription = "Magic Randomizer",
-                        tint = NeonCyan,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-        }
-        Text(
-            text = "Mix and match components to build your custom avatar style",
-            color = TextSecondary,
-            fontSize = 12.sp
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Aspect Ratio Selector
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = Icons.Default.Crop, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Aspect Ratio", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                aspectRatios.forEach { (ratioKey, ratioLabel) ->
-                    val isSelected = selectedRecipe.aspectRatio == ratioKey
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) NeonCyan else DarkSurface)
-                            .clickable { viewModel.updateRecipeAspectRatio(ratioKey) }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .size(54.dp)
+                            .clip(CircleShape)
+                            .border(2.dp, activeAccentComposeColor, CircleShape)
+                            .background(DarkSurfaceVariant),
+                        contentAlignment = Alignment.Center
                     ) {
+                        if (activePhoto != null) {
+                            AsyncImage(
+                                model = activePhoto?.uri,
+                                contentDescription = "Active Subject",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Icon(imageVector = Icons.Default.Palette, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(24.dp))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column {
                         Text(
-                            text = ratioLabel,
-                            color = if (isSelected) VoidBlack else TextPrimary,
-                            fontSize = 11.sp,
+                            text = PromptBuilder.getRecipeStyleName(selectedRecipe),
+                            color = TextPrimary,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Tap options below to mix your avatar",
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+
+                Row {
+                    IconButton(onClick = { viewModel.randomizeMixologistRecipe() }) {
+                        Icon(
+                            imageVector = Icons.Default.Casino,
+                            contentDescription = "Magic Randomizer",
+                            tint = NeonCyan,
+                            modifier = Modifier.size(26.dp)
                         )
                     }
                 }
@@ -183,71 +159,43 @@ fun StudioScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 4-Step Wizard Navigation Pills
+        // 2. Clean 4-Category Segmented Tabs
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             listOf(
-                1 to "1. Art Style",
-                2 to "2. Outfit",
-                3 to "3. World",
-                4 to "4. Glow"
-            ).forEach { (stepNum, stepLabel) ->
-                val isSelected = wizardStep == stepNum
+                1 to "🎨 Style",
+                2 to "👔 Outfit",
+                3 to "🌌 World",
+                4 to "✨ Effects"
+            ).forEach { (tabNum, tabLabel) ->
+                val isSelected = activeTab == tabNum
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(if (isSelected) NeonCyan else DarkSurface)
-                        .clickable { wizardStep = stepNum }
+                        .clickable { activeTab = tabNum }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = stepLabel,
+                        text = tabLabel,
                         color = if (isSelected) VoidBlack else TextPrimary,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Search Bar
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Search style components...", color = TextMuted, fontSize = 13.sp) },
-            leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = TextMuted) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = NeonCyan,
-                unfocusedBorderColor = GlassBorder,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary
-            )
-        )
-
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Step Content Header
-        Text(
-            text = stepTitle,
-            color = TextPrimary,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Choice Cards
+        // 3. Clear Choice Cards
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            currentCategoryPresets.forEach { preset ->
-                val isSelected = when (wizardStep) {
+            currentPresets.forEach { preset ->
+                val isSelected = when (activeTab) {
                     1 -> selectedRecipe.artStyleId == preset.id && selectedRecipe.themeRecipeSpec == null
                     2 -> selectedRecipe.accessoryId == preset.id && selectedRecipe.themeRecipeSpec == null
                     3 -> selectedRecipe.backgroundId == preset.id && selectedRecipe.themeRecipeSpec == null
@@ -265,7 +213,7 @@ fun StudioScreen(
                             shape = RoundedCornerShape(14.dp)
                         )
                         .clickable {
-                            when (wizardStep) {
+                            when (activeTab) {
                                 1 -> viewModel.updateRecipeArtStyle(preset.id)
                                 2 -> viewModel.updateRecipeAccessory(preset.id)
                                 3 -> viewModel.updateRecipeBackground(preset.id)
@@ -306,74 +254,111 @@ fun StudioScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // Transformation Intensity Slider
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Default.Tune, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Style Transformation Intensity",
-                        color = TextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text(
-                    text = "${(selectedRecipe.styleIntensity * 100).roundToInt()}%",
-                    color = NeonCyan,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
+        // 4. Optional Fine-Tune Expandable Adjustments (Uncluttered UX)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(DarkSurface)
+                .clickable { showFineTune = !showFineTune }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(imageVector = Icons.Default.Tune, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Fine-Tune Adjustments (Frame, Glow, Save)", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            Slider(
-                value = selectedRecipe.styleIntensity,
-                onValueChange = { viewModel.updateRecipeStyleIntensity(it) },
-                valueRange = 0.2f..1.0f,
-                colors = SliderDefaults.colors(
-                    thumbColor = NeonCyan,
-                    activeTrackColor = NeonCyan,
-                    inactiveTrackColor = DarkSurfaceVariant
-                )
-            )
+            Text(if (showFineTune) "Hide ▲" else "Show ▼", color = NeonCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        AnimatedVisibility(visible = showFineTune) {
+            Column(modifier = Modifier.padding(top = 12.dp)) {
+                // Canvas Frame Aspect Ratio
+                Text("Canvas Frame", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    aspectRatios.forEach { (ratioKey, ratioLabel) ->
+                        val isSelected = selectedRecipe.aspectRatio == ratioKey
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isSelected) NeonCyan else DarkSurfaceVariant)
+                                .clickable { viewModel.updateRecipeAspectRatio(ratioKey) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Text(ratioLabel, color = if (isSelected) VoidBlack else TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
 
-        // Accent Color Palette
-        Text(
-            text = "Accent Color Glow",
-            color = TextPrimary,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
-        )
+                Spacer(modifier = Modifier.height(14.dp))
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            accentColors.forEach { (hexStr, composeColor) ->
-                val isSelected = selectedRecipe.accentColor == hexStr
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(composeColor)
-                        .border(if (isSelected) 3.dp else 0.dp, Color.White, CircleShape)
-                        .clickable { viewModel.updateRecipeAccentColor(hexStr) },
-                    contentAlignment = Alignment.Center
+                // Transformation Strength Slider
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    if (isSelected) {
-                        Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = VoidBlack, modifier = Modifier.size(18.dp))
+                    Text("Transformation Strength", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("${(selectedRecipe.styleIntensity * 100).roundToInt()}%", color = NeonCyan, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Slider(
+                    value = selectedRecipe.styleIntensity,
+                    onValueChange = { viewModel.updateRecipeStyleIntensity(it) },
+                    valueRange = 0.2f..1.0f,
+                    colors = SliderDefaults.colors(thumbColor = NeonCyan, activeTrackColor = NeonCyan)
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Accent Color Swatches
+                Text("Accent Glow Color", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    accentColors.forEach { (hexStr, composeColor) ->
+                        val isSelected = selectedRecipe.accentColor == hexStr
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(composeColor)
+                                .border(if (isSelected) 3.dp else 0.dp, Color.White, CircleShape)
+                                .clickable { viewModel.updateRecipeAccentColor(hexStr) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isSelected) Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = VoidBlack, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Action Row: Save Preset & Copy Code
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = { showSaveDialog = true },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(imageVector = Icons.Default.Bookmark, contentDescription = null, tint = GlowingAmber, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Save Preset", fontSize = 12.sp)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            val promptText = PromptBuilder.buildRecipePrompt(selectedRecipe)
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("Recipe Code", promptText))
+                            Toast.makeText(context, "Recipe code copied!", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Copy Code", fontSize = 12.sp)
                     }
                 }
             }
@@ -381,43 +366,7 @@ fun StudioScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Magic Style Summary
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            borderColor = NeonPurple
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Magic Style Summary",
-                    color = NeonPurple,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                IconButton(onClick = {
-                    val promptText = PromptBuilder.buildRecipePrompt(selectedRecipe)
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    val clip = ClipData.newPlainText("FaceJoy Recipe", promptText)
-                    clipboard.setPrimaryClip(clip)
-                    Toast.makeText(context, "Recipe code copied to clipboard!", Toast.LENGTH_SHORT).show()
-                }) {
-                    Icon(imageVector = Icons.Default.ContentCopy, contentDescription = "Copy Recipe Code", tint = TextSecondary, modifier = Modifier.size(18.dp))
-                }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = PromptBuilder.buildRecipePrompt(selectedRecipe),
-                color = TextPrimary,
-                fontSize = 12.sp,
-                lineHeight = 16.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
+        // 5. Main Action Button
         NeonButton(
             text = "Transform Selfie (1 Credit)",
             onClick = {
