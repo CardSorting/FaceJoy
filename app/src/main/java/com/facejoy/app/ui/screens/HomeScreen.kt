@@ -21,6 +21,8 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Grid3x3
 import androidx.compose.material.icons.filled.Palette
@@ -441,6 +443,11 @@ private fun AdvancedFilterSection(
     onSelectStyle: (String) -> Unit,
     onStartGeneration: () -> Unit
 ) {
+    var currentPage by remember { mutableIntStateOf(0) }
+    val pageSize = 4
+    val totalPages = (PresetLibrary.ART_STYLES.size + pageSize - 1) / pageSize
+    val currentStyles = PresetLibrary.ART_STYLES.drop(currentPage * pageSize).take(pageSize)
+
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -448,13 +455,13 @@ private fun AdvancedFilterSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("Array of Style Filters (No Sliders)", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text("Tap to apply", color = TextSecondary, fontSize = 11.sp)
+            Text("Page ${currentPage + 1} of $totalPages", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PresetLibrary.ART_STYLES.chunked(2).forEach { rowPresets ->
+            currentStyles.chunked(2).forEach { rowPresets ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -523,7 +530,51 @@ private fun AdvancedFilterSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Pagination Bar with Dots & Controls
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = { if (currentPage > 0) currentPage-- },
+                enabled = currentPage > 0,
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (currentPage > 0) NeonCyan else GlassBorder)
+            ) {
+                Icon(imageVector = Icons.Default.ChevronLeft, contentDescription = "Prev", tint = if (currentPage > 0) NeonCyan else TextSecondary, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Prev", color = if (currentPage > 0) TextPrimary else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+
+            // Page Indicator Dots
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (0 until totalPages).forEach { pageIdx ->
+                    val isCurrent = pageIdx == currentPage
+                    Box(
+                        modifier = Modifier
+                            .size(if (isCurrent) 10.dp else 8.dp)
+                            .clip(CircleShape)
+                            .background(if (isCurrent) NeonCyan else TextSecondary.copy(alpha = 0.4f))
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = { if (currentPage < totalPages - 1) currentPage++ },
+                enabled = currentPage < totalPages - 1,
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (currentPage < totalPages - 1) NeonCyan else GlassBorder)
+            ) {
+                Text("Next", color = if (currentPage < totalPages - 1) TextPrimary else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Next", tint = if (currentPage < totalPages - 1) NeonCyan else TextSecondary, modifier = Modifier.size(16.dp))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         NeonButton(
             text = "🎨 SAVE STYLE TO AVATAR (1 Credit)",
