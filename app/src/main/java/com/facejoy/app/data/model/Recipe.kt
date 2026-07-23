@@ -64,5 +64,7 @@ data class VariationRecipe(
     val customPromptExtra: String? = null,
     val themeRecipeSpec: ThemeRecipeSpec? = null,
     val customName: String? = null,
-    val isCustomSaved: Boolean = false
+    val isCustomSaved: Boolean = false,
+    val styleIntensity: Float = 0.8f,
+    val aspectRatio: String = "1:1"
 )

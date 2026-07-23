@@ -1,0 +1,30 @@
+# Gradle & Build artifacts
+*.iml
+.gradle
+/build
+/app/build
+/local.properties
+/.idea/
+.DS_Store
+*.apk
+*.aab
+
+# Environment & Secrets (CRITICAL SECURITY)
+.env
+.env.*
+*.env
+server/.env
+server/.env.*
+*.pem
+*.key
+*.keystore
+*.jks
+
+# Node & JS dependencies
+node_modules/
+/server/node_modules/
+
+# Temp files & screenshots
+capture.png
+*.log
+tmp/

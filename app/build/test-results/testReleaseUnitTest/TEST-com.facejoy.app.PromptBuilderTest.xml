@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.facejoy.app.PromptBuilderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-07-23T06:14:47" hostname="MacBookPro.lan" time="0.021">
-  <properties/>
-  <testcase name="testRecipeToPromptSynthesis" classname="com.facejoy.app.PromptBuilderTest" time="0.021"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

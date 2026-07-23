@@ -3,6 +3,7 @@ package com.facejoy.app.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +20,8 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -55,6 +58,7 @@ fun HomeScreen(
     val savedCustomRecipes by viewModel.savedCustomRecipes.collectAsState()
 
     var selectedPackFilter by remember { mutableStateOf<RecipeThemePack?>(null) }
+    var showHowItWorks by remember { mutableStateOf(false) }
 
     val filteredStylePacks = if (selectedPackFilter != null) {
         PresetLibrary.THEME_RECIPES.filter { it.themePack == selectedPackFilter }
@@ -104,13 +108,45 @@ fun HomeScreen(
                     )
                 }
 
-                CreditPill(
-                    credits = wallet.balance,
-                    onClick = onNavigateToWallet
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { showHowItWorks = !showHowItWorks }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                            contentDescription = "How it works",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    CreditPill(
+                        credits = wallet.balance,
+                        onClick = onNavigateToWallet
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            // Expandable Onboarding Guide ("How FaceJoy Works")
+            AnimatedVisibility(visible = showHowItWorks) {
+                Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        borderColor = ElectricBlue
+                    ) {
+                        Text(
+                            text = "How FaceJoy Works in 3 Easy Steps",
+                            color = ElectricBlue,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("📸 1. Pick or upload your favorite selfie photo", color = TextPrimary, fontSize = 12.sp)
+                        Text("🎨 2. Choose a 1-Tap Style Pack or mix custom components in Studio", color = TextPrimary, fontSize = 12.sp)
+                        Text("✨ 3. Tap Transform to generate your HD avatar", color = TextPrimary, fontSize = 12.sp)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Step 1: Selfie Selection Card
             GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -404,7 +440,7 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(100.dp))
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }

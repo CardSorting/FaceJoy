@@ -1,12 +1,13 @@
 package com.facejoy.app.domain
 
 import com.facejoy.app.data.model.VariationRecipe
+import kotlin.math.roundToInt
 
 object PromptBuilder {
 
     /**
      * Synthesizes a high-precision multi-layered recipe prompt.
-     * Ports the exact section-based sentence synthesis logic from avatar-no-main/src/lib/gacha/recipes.ts.
+     * Ports section-based sentence synthesis logic with style intensity & aspect ratio framing.
      */
     fun buildRecipePrompt(
         recipe: VariationRecipe,
@@ -15,11 +16,25 @@ object PromptBuilder {
         val themeSpec = recipe.themeRecipeSpec
         val sentences = mutableListOf<String>()
 
+        val intensityPercent = (recipe.styleIntensity * 100).roundToInt()
+        val intensityLabel = when {
+            recipe.styleIntensity < 0.4f -> "Subtle Edit Blend ($intensityPercent%)"
+            recipe.styleIntensity < 0.75f -> "Balanced Transformation ($intensityPercent%)"
+            else -> "Full Stylized Transformation ($intensityPercent%)"
+        }
+
+        val aspectInstruction = when (recipe.aspectRatio) {
+            "9:16" -> "9:16 vertical full-screen mobile story portrait framing"
+            "4:5" -> "4:5 social media feed portrait framing"
+            else -> "Square 1:1 solo avatar portrait framing"
+        }
+
         if (themeSpec != null) {
             val styleName = themeSpec.title
             sentences.add("Transform this portrait into $styleName gacha collectible PFP style.")
             sentences.add("Preserve $subjectName's exact face, bone structure, eye shape, hairstyle, and pose from the reference image.")
             sentences.add("Edit scope: apply recipe costume, accessories, VFX, micro-details, and background only — do not replace or genericize the subject.")
+            sentences.add("Transformation strength: $intensityLabel.")
 
             sentences.add(naturalSentence("Background", themeSpec.backgroundDesc))
             sentences.add(naturalSentence("Costume", themeSpec.costumeDesc))
@@ -49,6 +64,7 @@ object PromptBuilder {
             sentences.add("Transform this portrait into $styleName collectible PFP style.")
             sentences.add("Preserve $subjectName's exact face, bone structure, eye shape, hairstyle, and pose from the reference image.")
             sentences.add("Edit scope: apply recipe styling, costume, accessories, VFX, and background only — do not replace or genericize the subject.")
+            sentences.add("Transformation strength: $intensityLabel.")
 
             artStyle?.let { sentences.add(naturalSentence("Art Style", it.recipeHint)) }
             comp?.let { sentences.add(naturalSentence("Composition", it.recipeHint)) }
@@ -61,7 +77,7 @@ object PromptBuilder {
             recipe.customPromptExtra?.let { extra -> if (extra.isNotBlank()) sentences.add("Extra details: $extra.") }
         }
 
-        sentences.add("Square 1:1 solo avatar portrait, masterpiece, best quality, highly detailed.")
+        sentences.add("$aspectInstruction, masterpiece, best quality, highly detailed.")
 
         return sentences.joinToString(" ")
     }

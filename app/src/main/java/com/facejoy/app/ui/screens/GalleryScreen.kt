@@ -1,5 +1,6 @@
 package com.facejoy.app.ui.screens
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +41,7 @@ fun GalleryScreen(
     viewModel: MainViewModel,
     onNavigateToStudio: () -> Unit
 ) {
+    val context = LocalContext.current
     val avatars by viewModel.transformedAvatars.collectAsState()
     val selectedDetail by viewModel.selectedAvatarDetail.collectAsState()
 
@@ -248,6 +251,21 @@ fun GalleryScreen(
                             Icon(imageVector = Icons.Default.Refresh, contentDescription = null, tint = VoidBlack, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Remix Style", color = VoidBlack, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, "Check out my ${avatar.styleName} avatar created with FaceJoy!\n\nRecipe: ${avatar.synthesizedPrompt}")
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, "Share Avatar Recipe"))
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(imageVector = Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Share", fontSize = 11.sp)
                         }
                     }
                 }

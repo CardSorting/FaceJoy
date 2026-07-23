@@ -121,6 +121,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _selectedRecipe.value = _selectedRecipe.value.copy(accentColor = colorHex)
     }
 
+    fun updateRecipeStyleIntensity(intensity: Float) {
+        _selectedRecipe.value = _selectedRecipe.value.copy(styleIntensity = intensity.coerceIn(0.2f, 1.0f))
+    }
+
+    fun updateRecipeAspectRatio(aspectRatio: String) {
+        _selectedRecipe.value = _selectedRecipe.value.copy(aspectRatio = aspectRatio)
+    }
+
     fun setApiKey(key: String) {
         repository.updateApiKey(key)
     }

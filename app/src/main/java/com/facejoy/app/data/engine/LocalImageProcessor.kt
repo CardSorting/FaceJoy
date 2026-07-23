@@ -148,6 +148,13 @@ object LocalImageProcessor {
         val canvas = Canvas(result)
 
         val cm = ColorMatrix()
+        if (!accent.isNull_or_blank()) {
+            val accentColorInt = parseColorWithFallback(accent, Color.CYAN)
+            val r = Color.red(accentColorInt) / 255f
+            val g = Color.green(accentColorInt) / 255f
+            val b = Color.blue(accentColorInt) / 255f
+            cm.setScale(0.9f + r * 0.2f, 0.9f + g * 0.2f, 0.9f + b * 0.2f, 1.0f)
+        }
         when (styleId) {
             "anime_clean" -> {
                 // High contrast, vivid saturation, brightened skin tones

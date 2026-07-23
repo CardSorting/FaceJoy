@@ -1,5 +1,6 @@
 package com.facejoy.app.ui.screens
 
+import android.content.Intent
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,6 +36,7 @@ fun RevealScreen(
     viewModel: MainViewModel,
     onNavigateToGallery: () -> Unit
 ) {
+    val context = LocalContext.current
     val genState by viewModel.generationState.collectAsState()
 
     Column(
@@ -160,7 +163,7 @@ fun RevealScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Synthesized Prompt:",
+                        text = "Magic Style Summary:",
                         color = TextMuted,
                         fontSize = 11.sp
                     )
@@ -172,7 +175,29 @@ fun RevealScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, "Check out my ${avatar.styleName} avatar created with FaceJoy!\n\nRecipe: ${avatar.synthesizedPrompt}")
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Avatar Recipe"))
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(imageVector = Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Share Avatar", fontSize = 13.sp)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 NeonButton(
                     text = "Open in Gallery & Collection",
