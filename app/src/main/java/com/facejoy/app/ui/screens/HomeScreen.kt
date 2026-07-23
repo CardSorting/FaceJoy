@@ -461,6 +461,9 @@ private fun AdvancedFilterSection(
                 ) {
                     rowPresets.forEach { preset ->
                         val isSelected = selectedRecipe.artStyleId == preset.id && selectedRecipe.themeRecipeSpec == null
+                        val context = LocalContext.current
+                        val drawableName = "filter_${preset.id}"
+                        val previewResId = context.resources.getIdentifier(drawableName, "drawable", context.packageName)
 
                         Box(
                             modifier = Modifier
@@ -469,23 +472,49 @@ private fun AdvancedFilterSection(
                                 .background(if (isSelected) DarkSurfaceVariant else CardBackground)
                                 .border(if (isSelected) 2.dp else 1.dp, if (isSelected) NeonCyan else GlassBorder, RoundedCornerShape(16.dp))
                                 .clickable { onSelectStyle(preset.id) }
-                                .padding(14.dp)
+                                .padding(10.dp)
                         ) {
-                            Column {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(preset.label, color = if (isSelected) NeonCyan else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text(preset.label, color = if (isSelected) NeonCyan else TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                     if (isSelected) {
-                                        Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(NeonCyan), contentAlignment = Alignment.Center) {
-                                            Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = VoidBlack, modifier = Modifier.size(14.dp))
+                                        Box(modifier = Modifier.size(18.dp).clip(CircleShape).background(NeonCyan), contentAlignment = Alignment.Center) {
+                                            Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = VoidBlack, modifier = Modifier.size(12.dp))
                                         }
                                     }
                                 }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                if (previewResId != 0) {
+                                    androidx.compose.foundation.Image(
+                                        painter = painterResource(id = previewResId),
+                                        contentDescription = preset.label,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(96.dp)
+                                            .clip(RoundedCornerShape(12.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(96.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(DarkSurface),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(imageVector = Icons.Default.Palette, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(32.dp))
+                                    }
+                                }
+
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Text(preset.description, color = TextSecondary, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp)
+                                Text(preset.description, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                             }
                         }
                     }
