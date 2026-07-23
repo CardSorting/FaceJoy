@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -117,11 +118,12 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Fixed-Height Central Stage Container (No Vertical Layout Jumps)
+        // Central Stage Container with Smooth Animations & Unclipped Height
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(410.dp)
+                .heightIn(min = 440.dp)
+                .animateContentSize()
         ) {
             if (isAutoMode) {
                 AutoWizardSection(
@@ -466,8 +468,34 @@ private fun AdvancedFilterSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Array of Style Filters (No Sliders)", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text("Page ${currentPage + 1} of $totalPages", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("Array of Style Filters (No Sliders)", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            
+            // Interactive Header Pagination Pill
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(DarkSurfaceVariant)
+                    .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                IconButton(
+                    onClick = { if (currentPage > 0) currentPage-- },
+                    enabled = currentPage > 0,
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(imageVector = Icons.Default.ChevronLeft, contentDescription = "Prev Page", tint = if (currentPage > 0) NeonCyan else TextSecondary.copy(alpha = 0.3f), modifier = Modifier.size(16.dp))
+                }
+                Text("Page ${currentPage + 1} of $totalPages", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                IconButton(
+                    onClick = { if (currentPage < totalPages - 1) currentPage++ },
+                    enabled = currentPage < totalPages - 1,
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Next Page", tint = if (currentPage < totalPages - 1) NeonCyan else TextSecondary.copy(alpha = 0.3f), modifier = Modifier.size(16.dp))
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
